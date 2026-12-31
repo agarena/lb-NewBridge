@@ -1,0 +1,28 @@
+{
+  "id": "lb-newbridge",
+  "name": "扫码投手机",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "minAppVersion": "1.3.0",
+  "description": "在插件面板显示 6 位匹配码与二维码，扫码后手机可实时观看对局数据（击杀/经济/等级/事件流）并下发流程类遥控与自动规则；配对 8 小时有效，到期需重新扫码，观看与遥控权限分离",
+  "author": "LeagueBuddy",
+  "license": "MIT",
+  "main": "main.cjs",
+  "autoStart": true,
+  "permissions": [
+    "network",
+    "storage",
+    "events:in-game"
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "console",
+        "title": "扫码投手机",
+        "entry": "ui/panel.html",
+        "width": 540,
+        "height": 620
+      }
+    ]
+  }
+}

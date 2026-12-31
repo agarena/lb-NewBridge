@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>LeagueBuddy 实时观战</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">LEAGUE<span>BUDDY</span></div>
+  <div class="clock" id="clock">--:--</div>
+</header>
+
+<section class="bind" id="bind">
+  <div class="bind-card">
+    <h1>连接电脑</h1>
+    <p>扫描电脑上的二维码，或输入 6 位匹配码</p>
+    <div class="code-row">
+      <input id="code-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]*" placeholder="6 位数字" autocomplete="off" spellcheck="false">
+      <button id="btn-bind">连接</button>
+    </div>
+    <div class="bind-msg" id="bind-msg"></div>
+    <div class="bind-tip">配对有效期 8 小时，到期后需重新扫描</div>
+  </div>
+</section>
+
+<div class="status" id="status" data-state="waiting" hidden>等待 PC 端推送…</div>
+<main id="app" hidden>
+  <div class="session-bar">
+    <span id="expire-info">会话有效期至 --</span>
+    <button id="btn-unbind" class="link-btn">解除绑定</button>
+  </div>
+  <section class="eco" id="eco" hidden>
+    <span class="eco-num" id="eco-ally">0</span>
+    <span class="eco-label">实时经济差</span>
+    <span class="eco-num" id="eco-enemy">0</span>
+  </section>
+  <section id="teams"></section>
+  <section class="remote" id="remote" hidden>
+    <h3>遥控</h3>
+    <div class="remote-grid" id="remote-grid"></div>
+    <div class="auto-row" id="auto-row">
+      <label><input type="checkbox" id="auto-accept"> 自动接受对局</label>
+      <label><input type="checkbox" id="auto-surrender-off" checked> 禁止自动投降</label>
+    </div>
+    <div class="remote-state" id="remote-state"></div>
+  </section>
+  <section class="events">
+    <h3>对局事件</h3>
+    <ul id="event-list" class="event-list"><li class="empty">暂无事件</li></ul>
+  </section>
+</main>
+<footer>数据来自 LeagueBuddy PC 端实时推送 · 配对 8 小时有效，到期需重新扫码</footer>
+<script src="/app.js"></script>
+</body>
+</html>

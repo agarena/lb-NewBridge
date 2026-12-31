@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>扫码投手机 · 控制台</title>
+  <link rel="stylesheet" href="./panel.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <h1>扫码投手机</h1>
+        <p class="sub">手机扫码看对局 · 流程遥控</p>
+      </div>
+      <div class="head-right">
+        <span id="dot" class="dot" data-on="0"></span>
+        <span id="state-text" class="state-text">未启动</span>
+        <button id="btn-toggle" class="btn primary">启动服务</button>
+      </div>
+    </header>
+
+    <section class="card setup">
+      <label class="field-label" for="relay-url">公网中转地址</label>
+      <div class="row">
+        <input id="relay-url" type="url" placeholder="https://你的中转站点.workbuddy.link" spellcheck="false">
+        <button id="btn-save-url" class="btn">保存</button>
+      </div>
+      <p class="hint">中转服务需先发布到公网（WorkBuddy「发布为应用」）。保存后点「启动服务」生成匹配码。</p>
+    </section>
+
+    <section class="card pair" id="pair-card">
+      <div class="pair-head">
+        <div>
+          <div class="pair-label">6 位匹配码</div>
+          <div id="code" class="code">------</div>
+          <div id="expire" class="expire">有效期 --</div>
+        </div>
+        <div class="qr-box" id="qr-box">
+          <div class="qr-empty">启动后显示二维码</div>
+        </div>
+      </div>
+      <div class="pair-actions">
+        <button id="btn-copy" class="btn">复制扫码链接</button>
+        <button id="btn-rescan" class="btn">刷新匹配码</button>
+      </div>
+      <p class="hint">手机浏览器扫二维码即自动打开并绑定，无需输入。配对 8 小时有效，到期需重新扫码。观看与遥控权限分离。</p>
+    </section>
+
+    <section class="card rules">
+      <div class="card-title">自动遥控</div>
+      <label class="switch-row">
+        <span><strong>自动接受对局</strong><small>ReadyCheck 阶段自动点击接受</small></span>
+        <input type="checkbox" id="auto-accept">
+      </label>
+      <label class="switch-row">
+        <span><strong>禁止自动投降</strong><small>安全开关，默认开启（始终禁止投降）</small></span>
+        <input type="checkbox" id="auto-surrender-off" checked disabled>
+      </label>
+    </section>
+
+    <section class="card stat">
+      <div class="card-title">运行状态</div>
+      <div class="kv"><span>推送次数</span><b id="push-count">0</b></div>
+      <div class="kv"><span>最近指令</span><b id="last-ack">—</b></div>
+      <div class="kv"><span>错误</span><b id="last-error" class="err">—</b></div>
+    </section>
+  </div>
+  <script src="/__lb/sdk.js"></script>
+  <script src="./panel.js"></script>
+</body>
+</html>

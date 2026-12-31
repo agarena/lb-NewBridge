@@ -1,0 +1,9 @@
+node_modules/
+.analysis/
+.workbuddy/
+data/
+cache/
+*.zip
+*.log
+.DS_Store
+Thumbs.db

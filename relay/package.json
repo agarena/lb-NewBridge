@@ -1,0 +1,12 @@
+{
+  "name": "lb-phone-bridge-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LeagueBuddy 扫码投手机：6 位匹配码 + 8 小时会话 + 观看/遥控权限分离的实时中转服务（零外部依赖）",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
