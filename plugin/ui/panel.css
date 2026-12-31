@@ -42,9 +42,9 @@ html, body { width: 100%; min-height: 100%; margin: 0; background: var(--bg); co
 .hint { margin: 8px 0 0; font-size: 11px; color: var(--muted); line-height: 1.5; }
 .pair-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .pair-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-.code { font-size: 30px; font-weight: 700; letter-spacing: 5px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.code { font-size: 32px; font-weight: 700; letter-spacing: 5px; color: var(--accent); font-variant-numeric: tabular-nums; }
 .expire { font-size: 11px; color: var(--muted); margin-top: 4px; }
-.qr-box { width: 118px; height: 118px; flex: none; border-radius: 5px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.qr-box { width: 148px; height: 148px; flex: none; border-radius: 5px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .qr-box img { width: 100%; height: 100%; display: block; }
 .qr-empty { font-size: 11px; color: #8b94a5; text-align: center; padding: 8px; }
 .pair-actions { display: flex; gap: 8px; margin-top: 10px; }

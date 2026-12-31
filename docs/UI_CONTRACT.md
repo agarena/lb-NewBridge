@@ -59,12 +59,12 @@ const st = await lbPlugin.backend.call('bridge.status');    // 见下
 
 ## 1.1 房间插件区卡片（plugin/ui/card.html）
 
-宿主房间底部「插件区」（`room.profile.overview` 插槽）里的卡片，基础尺寸 304×262。宿主给它的 SDK 与面板相同（`lbPlugin.ready / backend.call / panel.open`）。
+宿主房间底部「插件区」（`room.profile.overview` 插槽）里的紧凑卡片，基础尺寸 304×84（使用频率低，只占一小条）。
 
-- 数据来源：`backend.call('server.info')` 取二维码地址 `qrUrl`；`backend.call('bridge.status')` 轮询 1.5 秒。
-- 展示：状态点（未配置 / 未启动 / 运行中）、6 位匹配码、剩余有效期、二维码（`qrUrl + '&c=' + code`）。
-- 操作：「面板 ›」调 `lbPlugin.panel.open('console')`；「刷新匹配码」调 `backend.call('bridge.rescan')`（仅运行中可点）。
-- 宿主入口：清单 `contributes.slots[0]` 声明卡片，`contributes.actions` 在顶栏提供打开控制台面板的按钮（`opens: 'console'`）。
+- 只展示：状态点（未配置 / 未启动 / 运行中）、状态文字、以及一个按钮（按钮文案随状态变化：去配置 / 打开面板 / 扫码连接）。
+- 按钮调 `lbPlugin.panel.open('console')` 打开控制台面板——二维码、匹配码、刷新匹配码、中转设置、自动规则都在面板里，卡片本身不放二维码。
+- 数据来源：`backend.call('bridge.status')` 轮询 1.5 秒。
+- 宿主入口：清单 `contributes.slots[0]` 声明卡片，`contributes.actions` 在顶栏提供打开控制台面板的按钮（`opens: 'console'`）。控制台面板里的二维码已放大到 148px，便于手机扫码。
 
 ## 2. 手机观看页（relay/viewer，公网）
 
