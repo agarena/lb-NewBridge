@@ -3,6 +3,19 @@
   const $ = (id) => document.getElementById(id);
   const STORE_KEY = 'lb_phone_bridge_binding_v1';
 
+  // 站点托管网关的 sharecode：从地址栏读取并记住，所有相对请求都带上它
+  const SC = (() => {
+    try {
+      const sc = new URLSearchParams(location.search).get('sharecode');
+      if (sc) { localStorage.setItem('lb_phone_bridge_sc', sc); return sc; }
+      return localStorage.getItem('lb_phone_bridge_sc') || '';
+    } catch { return ''; }
+  })();
+  function api(path) {
+    if (!SC) return path;
+    return path + (path.includes('?') ? '&' : '?') + 'sharecode=' + encodeURIComponent(SC);
+  }
+
   const bindEl = $('bind');
   const statusEl = $('status');
   const appEl = $('app');
@@ -165,7 +178,7 @@
   async function fetchSnapshot() {
     if (!binding || stopped) return;
     try {
-      const res = await fetch('/s/' + binding.sid + '?v=' + encodeURIComponent(binding.viewToken), { cache: 'no-store' });
+      const res = await fetch(api('/s/' + binding.sid + '?v=' + encodeURIComponent(binding.viewToken)), { cache: 'no-store' });
       if (res.status === 410) return handleExpired();
       if (res.status === 403) return handleExpired();
       if (!res.ok) return;
@@ -179,7 +192,7 @@
     fetchSnapshot();
     pollTimer = setInterval(fetchSnapshot, 1200);
     try {
-      es = new EventSource('/s/' + binding.sid + '/events?v=' + encodeURIComponent(binding.viewToken));
+      es = new EventSource(api('/s/' + binding.sid + '/events?v=' + encodeURIComponent(binding.viewToken)));
       es.onmessage = (ev) => {
         sseFails = 0;
         try { render(JSON.parse(ev.data)); } catch {}
@@ -202,7 +215,7 @@
       try { let v = localStorage.getItem('lb_phone_bridge_dev'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('lb_phone_bridge_dev', v); } return v; } catch { return 'anon'; }
     })();
     try {
-      const res = await fetch('/bind', {
+      const res = await fetch(api('/bind'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code, deviceId }),
@@ -230,7 +243,7 @@
     if (type === 'flow.auto') payload.autoAccept = autoAccept.checked;
     if (type === 'flow.auto') payload.autoSurrenderOff = autoSurrenderOff.checked;
     try {
-      const res = await fetch('/s/' + binding.sid + '/cmds?k=' + encodeURIComponent(binding.controlToken), {
+      const res = await fetch(api('/s/' + binding.sid + '/cmds?k=' + encodeURIComponent(binding.controlToken)), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type, payload }),

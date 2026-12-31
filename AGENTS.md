@@ -56,17 +56,23 @@ node scripts/use-skin.cjs leaguebuddy-standard
 ### 2.5 验证站点
 
 ```bash
-curl -s <shareLink>/healthz     # 期望 {"ok":true,...}
-curl -s -o /dev/null -w "%{http_code}" <shareLink>/   # 期望 200
+# 用分享链接的域名部分（不要带 ?sharecode=）
+curl -s https://<域名>/healthz     # 期望 {"ok":true,...}
+# 完整分享链接（带 ?sharecode=）打开应返回 200 页面；不带 sharecode 会被站点网关拦 403，属正常
+curl -s -o /dev/null -w "%{http_code}" "<shareLink>"   # 期望 200
 ```
+
+> 注意：WorkBuddy 站点托管的网关要求带 `?sharecode=<shareLink 里那一串>`（或已带它的 cookie）才放行，
+> 所以 **`shareLink` 必须原样整体传给下一步，不要去掉 `?sharecode=` 查询串**。
 
 ### 2.6 安装插件并写入配置
 
 ```bash
-node scripts/install.cjs --relay <shareLink>
+node scripts/install.cjs --relay "<shareLink>"
 ```
 
-脚本会：探测 LB 插件目录（便携版 `<exe目录>/userdata/plugins`，安装版 `%LOCALAPPDATA%/LeagueBuddy/plugins`）→ 复制 `plugin/` → 写 `data/config.json` 的中转地址 → 在 `state.json` 里启用插件。
+脚本会：探测 LB 插件目录（便携版 `<exe目录>/userdata/plugins`，安装版 `%LOCALAPPDATA%/LeagueBuddy/plugins`）→ 复制 `plugin/` → 把中转地址原样写入 `data/config.json`（含 `?sharecode=`）→ 在 `state.json` 里启用插件。
+插件后端会自动把 sharecode 拼到每个中转请求上，并把手机二维码拼成 `https://<域名>/?sharecode=…#c=<6位码>`，所以手机扫码后能直接过网关绑定。
 
 - 提示找不到 LB 目录时，向用户询问 LB 的 userData 目录并传入 `--lb-userdata <目录>` 或 `--plugins-root <插件目录>` 重跑
 - 脚本输出 `ok: true` 即完成

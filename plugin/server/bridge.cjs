@@ -58,14 +58,44 @@ function createBridge({ log = () => {}, storage = null, lcuExtraDir = '', dataDi
   const autoRules = { autoAccept: false, autoSurrenderOff: true };
   const configFile = dataDir ? path.join(dataDir, 'config.json') : '';
 
-  function base() { return String(relayBaseUrl || '').replace(/\/+$/, ''); }
-  function pairUrl(code) { return base() ? `${base()}/#c=${code}` : ''; }
+  // 中转地址既可以是裸域名（自建/其他托管），也可以是带 ?sharecode= 的分享链接
+  // （WorkBuddy 站点托管会在网关层校验 sharecode：查询参数或 __wb_rsc cookie，二者其一）
+  function splitBase(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return { origin: '', sharecode: '' };
+    try {
+      const u = new URL(s);
+      const sc = u.searchParams.get('sharecode') || '';
+      const origin = (u.origin + u.pathname).replace(/\/+$/, '');
+      return { origin, sharecode: sc };
+    } catch {
+      return { origin: s.replace(/\/+$/, ''), sharecode: '' };
+    }
+  }
+
+  function base() { return splitBase(relayBaseUrl).origin; }
+  function sharecode() { return splitBase(relayBaseUrl).sharecode; }
+  // 给每个中转请求带上 sharecode（无 sharecode 时原样返回）
+  function api(pth) {
+    const b = base();
+    if (!b) return '';
+    const sc = sharecode();
+    if (!sc) return `${b}${pth}`;
+    const sep = pth.includes('?') ? '&' : '?';
+    return `${b}${pth}${sep}sharecode=${encodeURIComponent(sc)}`;
+  }
+  function pairUrl(code) {
+    const b = base();
+    if (!b) return '';
+    const sc = sharecode();
+    return sc ? `${b}/?sharecode=${encodeURIComponent(sc)}#c=${code}` : `${b}/#c=${code}`;
+  }
   function qrSvg(code) { return pairUrl(code) ? qr.toSvg(pairUrl(code), { scale: 6, border: 4 }) : ''; }
 
   function status() {
     return {
       running,
-      relayBaseUrl: base(),
+      relayBaseUrl: String(relayBaseUrl || '').trim(),
       configured: !!base(),
       code: session ? session.code : '',
       pairUrl: session ? pairUrl(session.code) : '',
@@ -88,7 +118,7 @@ function createBridge({ log = () => {}, storage = null, lcuExtraDir = '', dataDi
   }
 
   function persist() {
-    const cfg = { relayBaseUrl: base(), autoRules: { ...autoRules } };
+    const cfg = { relayBaseUrl: String(relayBaseUrl || '').trim(), autoRules: { ...autoRules } };
     if (configFile) {
       try {
         fs.mkdirSync(path.dirname(configFile), { recursive: true });
@@ -128,7 +158,7 @@ function createBridge({ log = () => {}, storage = null, lcuExtraDir = '', dataDi
       // 8 小时硬到期：手机必须重新扫码，旧会话不再续期
       log('info', '配对 8 小时到期，等待 PC 重新申请匹配码');
     }
-    const res = await reqJson(`${base()}/session`, {
+    const res = await reqJson(api('/session'), {
       method: 'POST',
       body: { deviceId },
     });
@@ -176,7 +206,7 @@ function createBridge({ log = () => {}, storage = null, lcuExtraDir = '', dataDi
       state = { v: 1, phase: 'waiting', clock: 0, teams: [], events: [] };
     }
     state.autoRules = { ...autoRules };
-    const res = await reqJson(`${base()}/s/${session.sid}`, {
+    const res = await reqJson(api(`/s/${session.sid}`), {
       method: 'POST', body: state, headers: pushHeaders(), timeoutMs: 4000,
     });
     if (res.status === 410) {
@@ -192,7 +222,7 @@ function createBridge({ log = () => {}, storage = null, lcuExtraDir = '', dataDi
 
   async function pollCommands() {
     if (!running || !session) return;
-    const res = await reqJson(`${base()}/s/${session.sid}/cmds?since=${cmdCursor}`, {
+    const res = await reqJson(api(`/s/${session.sid}/cmds?since=${cmdCursor}`), {
       headers: pushHeaders(), timeoutMs: 4000,
     });
     if (res.status === 410) { session = null; await ensureSession(true); return; }
@@ -226,7 +256,7 @@ function createBridge({ log = () => {}, storage = null, lcuExtraDir = '', dataDi
     lastAck = { seq: cmd.seq, ok: result.ok, message: result.message, at: Date.now() };
     log('info', `遥控 #${cmd.seq} ${type} -> ${result.ok ? 'ok' : result.message}`);
     try {
-      await reqJson(`${base()}/s/${session.sid}/ack`, {
+      await reqJson(api(`/s/${session.sid}/ack`), {
         method: 'POST', body: lastAck, headers: pushHeaders(), timeoutMs: 3000,
       });
     } catch {}
@@ -285,7 +315,7 @@ function createBridge({ log = () => {}, storage = null, lcuExtraDir = '', dataDi
     running = false;
     if (pushTimer) { clearInterval(pushTimer); pushTimer = null; }
     if (session && base()) {
-      try { await reqJson(`${base()}/s/${session.sid}/close`, { method: 'POST', headers: pushHeaders(), timeoutMs: 2000 }); } catch {}
+      try { await reqJson(api(`/s/${session.sid}/close`), { method: 'POST', headers: pushHeaders(), timeoutMs: 2000 }); } catch {}
     }
     session = null;
     pushCount = 0;
@@ -301,7 +331,7 @@ function createBridge({ log = () => {}, storage = null, lcuExtraDir = '', dataDi
     lastError = '';
     if (running) {
       if (session && base()) {
-        try { await reqJson(`${base()}/s/${session.sid}/close`, { method: 'POST', headers: pushHeaders(), timeoutMs: 2000 }); } catch {}
+        try { await reqJson(api(`/s/${session.sid}/close`), { method: 'POST', headers: pushHeaders(), timeoutMs: 2000 }); } catch {}
       }
       session = null;
       await ensureSession(true);

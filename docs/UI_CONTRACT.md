@@ -37,10 +37,10 @@ const st = await lbPlugin.backend.call('bridge.status');    // 见下
 ```jsonc
 {
   "running": true,
-  "relayBaseUrl": "https://xxx.workbuddy.link",
+  "relayBaseUrl": "https://xxx.workbuddy.host/?sharecode=AbC123", // 可带站点网关 sharecode；裸域名也允许
   "configured": true,
   "code": "482913",                       // 6 位数字匹配码；未启动/未配置为空串
-  "pairUrl": "https://xxx.workbuddy.link/#c=482913", // 二维码内容
+  "pairUrl": "https://xxx.workbuddy.host/?sharecode=AbC123#c=482913", // 二维码内容（无 sharecode 时为 https://主机/#c=482913）
   "expiresAt": 1799000000000,             // 8 小时到期的毫秒时间戳
   "expiresInSec": 28600,
   "remoteEnabled": true,
@@ -59,7 +59,8 @@ const st = await lbPlugin.backend.call('bridge.status');    // 见下
 
 ## 2. 手机观看页（relay/viewer，公网）
 
-页面参数：`#c=<6位匹配码>` 扫码进入自动绑定；绑定后把 `{ sid, viewToken, controlToken, expiresAt }` 存 `localStorage`。
+页面参数：`?sharecode=<网关码>`（可选，站点托管网关需要；页面会记住并拼到后续每个请求）与 `#c=<6位匹配码>`（扫码进入自动绑定）。
+绑定后把 `{ sid, viewToken, controlToken, expiresAt }` 存 `localStorage`。
 
 ### 接口
 

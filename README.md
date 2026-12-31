@@ -45,6 +45,16 @@ docs/UI_CONTRACT.md      界面皮肤与后端、手机页的接口契约
 AGENTS.md                给 AI 的自动部署手册
 ```
 
+## 自测
+
+```bash
+node scripts/security-check.cjs        # 18 项安全/合规自检
+node scripts/test-backend.cjs          # relay 协议（限流/过期/权限分离/一机一码/单活会话）
+node scripts/test-e2e.cjs              # 本地 relay（前置模拟 sharecode 网关）+ 插件 + 模拟手机
+node tests/ipc-smoke.test.cjs          # 宿主 IPC 冒烟（ready / server.info / deactivate 干净退出）
+node scripts/test-live.cjs "<分享链接>" # 真机：打已发布的公网站点跑完整链路（含网关 403、SSE、410）
+```
+
 ## 工作机制
 
 ```
@@ -53,7 +63,8 @@ LB 里的插件后端（Node 子进程）──每秒 POST 状态 / 拉指令─
         └ 面板（沙箱 iframe）只连 127.0.0.1，展示匹配码/二维码/状态
 ```
 
-- 配对：PC 端 `POST /session` 拿到 6 位码 + `pushToken`；手机扫 `https://<站点>/#c=<6位码>` 或输码 → `POST /bind` 换取 `viewToken`（看）与 `controlToken`（遥控）。一码一机，8 小时硬过期。
+- 配对：PC 端 `POST /session` 拿到 6 位码 + `pushToken`；手机扫 `https://<站点>/#c=<6位码>`（站点托管带 `?sharecode=` 时为 `https://<站点>/?sharecode=…#c=<6位码>`）或输码 → `POST /bind` 换取 `viewToken`（看）与 `controlToken`（遥控）。一码一机，8 小时硬过期。
+- 站点托管网关：WorkBuddy 托管的站点要求 URL 带 `?sharecode=`（或已带它的 cookie）。插件把这串 sharecode 存进中转地址、自动拼到每个请求上；`install.cjs --relay` 接受完整分享链接。
 - 遥控白名单（流程类）：接受对局、拒绝对局、开始匹配、停止匹配、离开房间；自动规则：自动接受对局、禁止自动投降（默认常开）。
 - 边界：2999 实时数据是只读的；不存在、也不提供游戏内角色操控或修改游戏的接口。
 
