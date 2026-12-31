@@ -7,30 +7,36 @@ const path = require('node:path');
 const https = require('node:https');
 
 function listDrives() {
-  const out = ['C'];
+  // 注意返回带冒号的盘符（'C:' / 'D:'），否则拼出来的是相对路径 C\WeGameApps\... 永远找不到
+  const out = ['C:'];
   try {
     for (let i = 68; i <= 90; i++) {
-      const d = String.fromCharCode(i) + ':\\';
-      if (fs.existsSync(d)) out.push(String.fromCharCode(i));
+      const d = String.fromCharCode(i) + ':';
+      if (fs.existsSync(d + '\\')) out.push(d);
     }
   } catch {}
   return out;
 }
 
+const CLIENT_DIRS = [
+  'WeGameApps\\英雄联盟\\LeagueClient',
+  'WeGameApps\\League of Legends\\LeagueClient',
+  'Program Files\\Tencent\\英雄联盟\\LeagueClient',
+  'Program Files (x86)\\Tencent\\英雄联盟\\LeagueClient',
+  '腾讯游戏\\英雄联盟\\LeagueClient',
+  'Tencent\\英雄联盟\\LeagueClient',
+  'Games\\英雄联盟\\LeagueClient',
+  'Game\\英雄联盟\\LeagueClient',
+  'LOL\\LeagueClient',
+  'Riot Games\\League of Legends',
+  'Program Files\\Riot Games\\League of Legends',
+  'Program Files (x86)\\Riot Games\\League of Legends',
+  'Games\\Riot Games\\League of Legends',
+];
+
 function lockfileCandidates(extraDir) {
-  const rel = [
-    'WeGameApps\\英雄联盟\\LeagueClient',
-    'WeGameApps\\League of Legends\\LeagueClient',
-    'Program Files\\Tencent\\英雄联盟\\LeagueClient',
-    'Program Files (x86)\\Tencent\\英雄联盟\\LeagueClient',
-    '腾讯游戏\\英雄联盟\\LeagueClient',
-    'Tencent\\英雄联盟\\LeagueClient',
-    'Games\\英雄联盟\\LeagueClient',
-    'Riot Games\\League of Legends',
-    'Program Files\\Riot Games\\League of Legends',
-  ];
   const roots = [];
-  for (const d of listDrives()) for (const r of rel) roots.push(path.join(`${d}\\`, r, 'lockfile'));
+  for (const d of listDrives()) for (const r of CLIENT_DIRS) roots.push(path.join(`${d}\\`, r, 'lockfile'));
   for (const env of ['ProgramFiles', 'ProgramFiles(x86)', 'ProgramW6432']) {
     const b = process.env[env];
     if (b) {
@@ -54,25 +60,64 @@ function parseLockfile(file) {
   } catch { return null; }
 }
 
-function fromClientLog(baseDir) {
+// 读客户端日志开头 128KB：启动参数（--app-port / --remoting-auth-token）就在最前面
+function parseClientLog(file) {
+  let fd = null;
   try {
-    const file = path.join(baseDir, 'Logs', 'LeagueClientUx.log');
-    const raw = fs.readFileSync(file, 'utf8').slice(0, 128 * 1024);
+    fd = fs.openSync(file, 'r');
+    const size = Math.min(fs.fstatSync(fd).size, 128 * 1024);
+    const buf = Buffer.alloc(size);
+    const read = fs.readSync(fd, buf, 0, size, 0);
+    const raw = buf.toString('utf8', 0, read);
     const ports = [...raw.matchAll(/--app-port=(\d+)/g)];
     const tokens = [...raw.matchAll(/--remoting-auth-token=([^\s"&]+)/g)];
     const port = Number(ports.length ? ports[ports.length - 1][1] : 0);
     const token = tokens.length ? tokens[tokens.length - 1][1] : '';
     return port && token ? { port, token, log: file } : null;
-  } catch { return null; }
+  } catch {
+    return null;
+  } finally {
+    if (fd != null) { try { fs.closeSync(fd); } catch {} }
+  }
+}
+
+// 国服 lockfile 常为空文件：客户端会把启动参数写进自己的日志。
+// 日志可能在 <目录>/Logs/LeagueClientUx.log，也可能是 <LeagueClient 目录>/2026-.._LeagueClientUx.log，取最新的一份。
+function fromClientLog(baseDir) {
+  const dirs = [path.join(baseDir, 'Logs'), baseDir, path.join(baseDir, 'LeagueClient', 'Logs'), path.join(baseDir, 'LeagueClient')];
+  for (const dir of dirs) {
+    let best = null;
+    try {
+      for (const name of fs.readdirSync(dir)) {
+        if (!/LeagueClientUx\.log$/i.test(name)) continue;
+        const file = path.join(dir, name);
+        let mtimeMs = 0;
+        try { mtimeMs = fs.statSync(file).mtimeMs; } catch { continue; }
+        if (!best || mtimeMs > best.mtimeMs) best = { file, mtimeMs };
+      }
+    } catch { continue; }
+    if (!best) continue;
+    const hit = parseClientLog(best.file);
+    if (hit) return hit;
+  }
+  return null;
 }
 
 function discoverLcu(extraDir) {
+  const tried = new Set();
   for (const file of lockfileCandidates(extraDir)) {
+    if (tried.has(file)) continue;
+    tried.add(file);
     const hit = parseLockfile(file);
     if (hit) return hit;
-    const base = path.dirname(file).replace(/[\\/]LeagueClient$/, '');
-    const fromLog = fromClientLog(base);
+    const clientDir = path.dirname(file);
+    const base = clientDir.replace(/[\\/]LeagueClient$/i, '');
+    const fromLog = fromClientLog(base) || fromClientLog(clientDir);
     if (fromLog) return fromLog;
+  }
+  if (extraDir) {
+    const hit = fromClientLog(String(extraDir));
+    if (hit) return hit;
   }
   return null;
 }
@@ -136,7 +181,11 @@ const FLOW_WHITELIST = {
   'flow.decline': { method: 'POST', path: '/lol-matchmaking/v1/ready-check/decline' },
   'flow.start': { method: 'POST', path: '/lol-lobby/v2/lobby/matchmaking/search' },
   'flow.stop': { method: 'DELETE', path: '/lol-lobby/v2/lobby/matchmaking/search' },
-  'flow.leave': { method: 'POST', path: '/lol-lobby/v2/lobby' },
+  // 离开房间：正常房间走 DELETE lobby；选人阶段该接口会 405，回退到「退出选人」
+  'flow.leave': {
+    method: 'DELETE', path: '/lol-lobby/v2/lobby',
+    fallback: [{ method: 'POST', path: '/lol-lobby-team-builder/champ-select/v1/session/quit' }],
+  },
 };
 
 async function execFlow(type, _lcu, payload = {}) {
@@ -144,12 +193,17 @@ async function execFlow(type, _lcu, payload = {}) {
   if (!spec) return { ok: false, message: `不支持的遥控指令：${type}` };
   const conn = discoverLcu(_lcu && _lcu.extraDir);
   if (!conn) return { ok: false, message: '未找到 LCU 凭据，请确认客户端已登录' };
-  try {
-    await rawRequest({ port: conn.port, token: conn.token, method: spec.method, reqPath: spec.path });
-    return { ok: true, message: type };
-  } catch (e) {
-    return { ok: false, message: e && e.message ? e.message.slice(0, 120) : '执行失败' };
+  const attempts = [{ method: spec.method, path: spec.path }, ...(spec.fallback || [])];
+  let lastErr = null;
+  for (const a of attempts) {
+    try {
+      await rawRequest({ port: conn.port, token: conn.token, method: a.method, reqPath: a.path });
+      return { ok: true, message: type };
+    } catch (e) {
+      lastErr = e;
+    }
   }
+  return { ok: false, message: lastErr && lastErr.message ? lastErr.message.slice(0, 120) : '执行失败' };
 }
 
 module.exports = { discoverLcu, rawRequest, liveRequest, execFlow, FLOW_WHITELIST, lockfileCandidates };
