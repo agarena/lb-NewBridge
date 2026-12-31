@@ -38,7 +38,7 @@ node scripts/install.cjs --relay https://你的站点域名
 ```
 plugin/                  LB 插件（plugin.json、main.cjs、server/、ui/）
 relay/                   公网中转站点（server.js、viewer/、package.json）
-skins/leaguebuddy-standard/   默认皮肤（panel/ 面板 + viewer/ 手机页）
+skins/leaguebuddy-standard/   默认皮肤（panel/ 控制台面板 + card/ 房间插件区卡片 + viewer/ 手机页）
 scripts/                 install / security-check / use-skin / 测试脚本
 tests/                   IPC 冒烟测试
 docs/UI_CONTRACT.md      界面皮肤与后端、手机页的接口契约
@@ -70,7 +70,7 @@ LB 里的插件后端（Node 子进程）──每秒 POST 状态 / 拉指令─
 
 ## 皮肤
 
-默认皮肤 `skins/leaguebuddy-standard`：面板 + 手机观看页。开发新皮肤只需新建 `skins/<name>/panel` 与 `skins/<name>/viewer`，遵守 [docs/UI_CONTRACT.md](./docs/UI_CONTRACT.md)，然后 `node scripts/use-skin.cjs <name>`。手机页皮肤变化需重新发布 `relay/`（覆盖更新，链接不变）。
+默认皮肤 `skins/leaguebuddy-standard`：控制台面板（`panel/`）+ 房间插件区卡片（`card/`）+ 手机观看页（`viewer/`）。开发新皮肤只需新建 `skins/<name>/panel`、`card/` 与 `viewer/`，遵守 [docs/UI_CONTRACT.md](./docs/UI_CONTRACT.md)，然后 `node scripts/use-skin.cjs <name>`。手机页皮肤变化需重新发布 `relay/`（覆盖更新，链接不变）。
 
 ## 安全
 

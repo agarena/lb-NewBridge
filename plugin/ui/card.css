@@ -1,0 +1,83 @@
+/* 扫码投手机 · 房间底部插件区小卡片（基础尺寸 304×262）
+   对齐宿主组队房间降噪暗色规范：实色底板 #1e222a、无圆角、低对比边框、唯一低饱和主色 #5fae9f。 */
+:root {
+  --g-font-sans: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  --bg: #1e222a;
+  --inset: #191d24;
+  --hover: #262b34;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-2: rgba(255, 255, 255, 0.11);
+  --text: #e9ecf1;
+  --text-2: #b4bbc6;
+  --muted: #8b93a0;
+  --dim: #6b7380;
+  --accent: #5fae9f;
+  --accent-text: #8ac7ba;
+  --accent-soft: rgba(95, 174, 159, 0.09);
+  --accent-line: rgba(95, 174, 159, 0.36);
+  --good: #67b18d;
+  --warn: #b39b64;
+  --bad: #cf7b80;
+}
+* { box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%; margin: 0; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  font-family: var(--g-font-sans); font-size: 12px; line-height: 1.4;
+  -webkit-font-smoothing: antialiased; user-select: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.card-app {
+  display: flex; flex-direction: column; gap: 8px;
+  width: 100%; height: 100%; padding: 9px 11px 8px;
+  background: var(--bg);
+}
+
+/* 顶部 */
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
+.title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.title { font-size: 13px; font-weight: 600; letter-spacing: .2px; color: var(--text); white-space: nowrap; }
+.state { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); flex: none; }
+.state[data-on="1"] .dot { background: var(--good); box-shadow: 0 0 6px rgba(103, 177, 141, .55); }
+.state[data-on="2"] .dot { background: var(--warn); }
+.link-btn {
+  border: 0; background: transparent; padding: 2px 4px; border-radius: 4px;
+  font-size: 11px; color: var(--accent-text); white-space: nowrap;
+}
+.link-btn:hover { background: var(--accent-soft); }
+
+/* 中部：二维码 + 匹配码 */
+.pair { display: flex; align-items: center; gap: 12px; flex: 1; min-height: 0; }
+.qr-box {
+  width: 128px; height: 128px; flex: none; border-radius: 4px; overflow: hidden;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+}
+.qr-box img { width: 100%; height: 100%; display: block; }
+.qr-empty {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  background: var(--inset); color: var(--dim); font-size: 11px; text-align: center; padding: 6px;
+}
+.info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.code-label { font-size: 11px; color: var(--muted); }
+.code {
+  font-size: 28px; font-weight: 700; letter-spacing: 3px; line-height: 1.15;
+  color: var(--accent-text); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.code.is-empty { color: var(--dim); letter-spacing: 2px; }
+.expire { font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.note { margin-top: 2px; font-size: 11px; color: var(--dim); line-height: 1.45; word-break: break-word; }
+
+/* 底部 */
+.foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none;
+  padding-top: 7px; border-top: 1px solid var(--line);
+}
+.btn {
+  border: 1px solid var(--accent-line); border-radius: 4px; padding: 5px 10px;
+  background: var(--accent-soft); color: var(--accent-text); font-size: 12px; white-space: nowrap;
+}
+.btn:hover { background: rgba(95, 174, 159, 0.16); }
+.btn:disabled { opacity: .4; cursor: default; background: transparent; border-color: var(--line-2); color: var(--muted); }
+.err { font-size: 11px; color: var(--bad); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

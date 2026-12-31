@@ -57,6 +57,15 @@ const st = await lbPlugin.backend.call('bridge.status');    // 见下
 - `GET /qr.svg` → `image/svg+xml`（当前 `pairUrl` 的二维码；无会话时 404）
 - `POST /action` body `{ action: 'start'|'stop'|'rescan'|'setRelayUrl'|'setAutoRules', url?, rules? }` → Status
 
+## 1.1 房间插件区卡片（plugin/ui/card.html）
+
+宿主房间底部「插件区」（`room.profile.overview` 插槽）里的卡片，基础尺寸 304×262。宿主给它的 SDK 与面板相同（`lbPlugin.ready / backend.call / panel.open`）。
+
+- 数据来源：`backend.call('server.info')` 取二维码地址 `qrUrl`；`backend.call('bridge.status')` 轮询 1.5 秒。
+- 展示：状态点（未配置 / 未启动 / 运行中）、6 位匹配码、剩余有效期、二维码（`qrUrl + '&c=' + code`）。
+- 操作：「面板 ›」调 `lbPlugin.panel.open('console')`；「刷新匹配码」调 `backend.call('bridge.rescan')`（仅运行中可点）。
+- 宿主入口：清单 `contributes.slots[0]` 声明卡片，`contributes.actions` 在顶栏提供打开控制台面板的按钮（`opens: 'console'`）。
+
 ## 2. 手机观看页（relay/viewer，公网）
 
 页面参数：`?sharecode=<网关码>`（可选，站点托管网关需要；页面会记住并拼到后续每个请求）与 `#c=<6位匹配码>`（扫码进入自动绑定）。

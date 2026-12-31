@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>扫码投手机</title>
+  <link rel="stylesheet" href="./card.css">
+</head>
+<body>
+  <div class="card-app">
+    <header class="head">
+      <div class="title-wrap">
+        <span class="title">扫码投手机</span>
+        <span id="state" class="state" data-on="0"><i id="dot" class="dot"></i><span id="state-text">连接中</span></span>
+      </div>
+      <button id="btn-panel" type="button" class="link-btn" title="打开完整面板（中转地址、自动规则、状态）">面板 ›</button>
+    </header>
+
+    <main class="pair">
+      <div id="qr-box" class="qr-box"><div class="qr-empty">等待匹配码</div></div>
+      <div class="info">
+        <div class="code-label">匹配码</div>
+        <div id="code" class="code">------</div>
+        <div id="expire" class="expire">有效期 --</div>
+        <div id="note" class="note">手机扫码即可看对局并遥控</div>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <button id="btn-rescan" type="button" class="btn">刷新匹配码</button>
+      <span id="err" class="err" title=""></span>
+    </footer>
+  </div>
+  <script src="/__lb/sdk.js"></script>
+  <script src="./card.js"></script>
+</body>
+</html>
