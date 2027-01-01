@@ -64,7 +64,7 @@ const st = await lbPlugin.backend.call('bridge.status');    // 见下
 - 只展示：状态点（未配置 / 未启动 / 运行中）、状态文字、以及一个按钮（按钮文案随状态变化：去配置 / 打开面板 / 扫码连接）。
 - 按钮调 `lbPlugin.panel.open('console')` 打开控制台面板——二维码、匹配码、刷新匹配码、中转设置、自动规则都在面板里，卡片本身不放二维码。
 - 数据来源：`backend.call('bridge.status')` 轮询 1.5 秒。
-- 宿主入口：清单 `contributes.slots[0]` 声明卡片，`contributes.actions` 在顶栏提供打开控制台面板的按钮（`opens: 'console'`）。控制台面板里的二维码已放大到 148px，便于手机扫码。
+- 宿主入口：清单 `contributes.slots[0]` 声明房间插件区卡片；不设置顶栏图标，也不占用 `contributes.actions`。控制台面板由卡片内按钮 `lbPlugin.panel.open('console')` 打开。控制台面板里的二维码已放大到 148px，便于手机扫码。
 
 ## 2. 手机观看页（relay/viewer，公网）
 

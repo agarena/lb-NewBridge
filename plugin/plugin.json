@@ -1,7 +1,7 @@
 {
   "id": "lb-newbridge",
   "name": "扫码投手机",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "apiVersion": 1,
   "minAppVersion": "1.3.0",
   "description": "在插件面板显示 6 位匹配码与二维码，扫码后手机可实时观看对局数据（击杀/经济/等级/事件流）并下发流程类遥控与自动规则；配对 8 小时有效，到期需重新扫码，观看与遥控权限分离",
@@ -24,16 +24,6 @@
         "priority": 20,
         "width": 304,
         "height": 84
-      }
-    ],
-    "actions": [
-      {
-        "id": "open-console",
-        "slot": "topbar.actions",
-        "label": "扫码投手机",
-        "icon": "ui/icon.svg",
-        "opens": "console",
-        "tooltip": "扫码投手机：控制台（匹配码 / 中转地址 / 自动规则）"
       }
     ],
     "panels": [
